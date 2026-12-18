@@ -2,6 +2,10 @@
 import gatoHuaso from "../assets/gato-huaso.webp";
 ---
 
+<div id="celebracion" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-yellow-400 text-black text-9xl font-black rotate-12" style="display: none">
+  ¡SE PRENDIOOOOO!
+</div>
+
 <div class="flex flex-col items-center gap-2 w-full max-w-5xl">
   
   <!-- Gato Huaso -->
@@ -84,12 +88,23 @@ import gatoHuaso from "../assets/gato-huaso.webp";
   /**
    * Lógica Chilensis 2.0
    */
-  const fechaObjetivo = new Date('September 18, 2026 00:00:00').getTime();
-  const fechaInicioConstruccion = new Date('February 7, 2026 00:00:00').getTime();
-
   function actualizarContador() {
-    const ahora = new Date().getTime();
-    const distancia = fechaObjetivo - ahora;
+    const fechaActual = new Date();
+    const ahora = fechaActual.getTime();
+    const anio = fechaActual.getFullYear();
+    const inicioCelebracion = new Date(anio, 8, 18).getTime();
+    const finCelebracion = new Date(anio, 8, 19).getTime();
+    const celebrando = ahora >= inicioCelebracion && ahora < finCelebracion;
+    const anioObjetivo = ahora >= finCelebracion ? anio + 1 : anio;
+    const fechaObjetivo = new Date(anioObjetivo, 8, 18).getTime();
+    const inicioCiclo = new Date(anioObjetivo - 1, 8, 19).getTime();
+    const distancia = Math.max(fechaObjetivo - ahora, 0);
+
+    const celebracion = document.getElementById('celebracion');
+    if (celebracion) {
+      celebracion.hidden = !celebrando;
+      celebracion.style.display = celebrando ? 'flex' : 'none';
+    }
 
     const d = Math.floor(distancia / (1000 * 60 * 60 * 24));
     const h = Math.floor((distancia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -107,8 +122,8 @@ import gatoHuaso from "../assets/gato-huaso.webp";
     if (elementoSegundos) elementoSegundos.innerText = s.toString().padStart(2, '0');
 
     // Calcular "Nivel de Sed" (Progreso entre hoy y el 18)
-    const totalTiempo = fechaObjetivo - fechaInicioConstruccion;
-    const transcurrido = ahora - fechaInicioConstruccion;
+    const totalTiempo = fechaObjetivo - inicioCiclo;
+    const transcurrido = ahora - inicioCiclo;
     let progreso = Math.min(Math.max((transcurrido / totalTiempo) * 100, 0), 100);
     
     // El chileno siempre tiene al menos un 18% de sed
@@ -119,12 +134,8 @@ import gatoHuaso from "../assets/gato-huaso.webp";
     if (barraSed) barraSed.style.width = `${progreso}%`;
     if (textoSed) textoSed.innerText = Math.floor(progreso).toString();
 
-    if (distancia < 0) {
-      clearInterval(intervalo);
-      document.body.innerHTML = "<div class='h-screen flex items-center justify-center bg-yellow-400 text-black text-9xl font-black rotate-12'>¡SE PRENDIOOOOO!</div>";
-    }
   }
 
-  const intervalo = setInterval(actualizarContador, 1000);
+  setInterval(actualizarContador, 1000);
   actualizarContador();
 </script>
